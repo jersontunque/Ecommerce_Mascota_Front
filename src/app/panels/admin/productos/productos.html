@@ -1,0 +1,98 @@
+<header class="pagina-header">
+  <div>
+    <h2>Productos</h2>
+    <p class="subtitulo">{{ total() }} productos</p>
+  </div>
+  <button type="button" class="btn" (click)="nuevo()">+ Nuevo producto</button>
+</header>
+
+@if (mostrarForm()) {
+  <form class="form-card" [formGroup]="form" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() ? 'Editar producto' : 'Nuevo producto' }}</h3>
+    <div class="form-grid">
+      <label>Nombre <input formControlName="nombre" /></label>
+      <label>Marca <input formControlName="marca" /></label>
+      <label>Categoría
+        <select formControlName="categoria_id">
+          <option value="">— Elegir —</option>
+          @for (c of categorias(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+        </select>
+      </label>
+      <label>Precio (S/) <input type="number" step="0.01" formControlName="precio" /></label>
+      <label>Precio oferta (opcional) <input type="number" step="0.01" formControlName="precio_oferta" /></label>
+      <label>Stock <input type="number" formControlName="stock" /></label>
+      <label style="grid-column: 1 / -1">Descripción <textarea rows="2" formControlName="descripcion"></textarea></label>
+      <label>Imagen <input type="file" accept="image/*" (change)="elegirImagen($event)" /></label>
+      <label class="check"><input type="checkbox" formControlName="destacado" /> Destacado</label>
+      <label class="check"><input type="checkbox" formControlName="activo" /> Activo</label>
+    </div>
+    @if (errorForm()) { <p class="aviso aviso-error">{{ errorForm() }}</p> }
+    <div class="form-acciones">
+      <button class="btn" type="submit" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar' }}</button>
+      <button class="btn btn-sec" type="button" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+}
+
+<div class="buscador">
+  <input type="search" placeholder="Buscar producto..." [(ngModel)]="buscar" (keyup.enter)="buscarAhora()" />
+  <button class="btn btn-sec" type="button" (click)="buscarAhora()">Buscar</button>
+</div>
+
+@if (error()) {
+  <p class="aviso aviso-error">{{ error() }}</p>
+} @else if (cargando()) {
+  <p class="mensaje">Cargando productos...</p>
+} @else if (productos().length === 0) {
+  <p class="mensaje">No hay productos.</p>
+} @else {
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Imagen</th><th>Producto</th><th>Categoría</th><th>Precio</th>
+          <th>Stock</th><th>Vendidos</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of productos(); track p.id) {
+          <tr>
+            <td>
+              <div class="thumb">
+                @if (p.imagen_url) { <img [src]="p.imagen_url" [alt]="p.nombre" /> } @else { <span>🐾</span> }
+              </div>
+            </td>
+            <td>
+              <strong>{{ p.nombre }}</strong>
+              @if (p.marca) { <small class="sub">{{ p.marca }}</small> }
+            </td>
+            <td>{{ p.categoria?.nombre ?? '—' }}</td>
+            <td>
+              {{ p.precio | currency: 'PEN' : 'S/ ' }}
+              @if (p.precio_oferta) { <small class="sub">Oferta: {{ p.precio_oferta | currency: 'PEN' : 'S/ ' }}</small> }
+            </td>
+            <td>{{ p.stock }}</td>
+            <td>{{ p.ventas }}</td>
+            <td>
+              <span class="badge" [class.badge-ok]="p.activo" [class.badge-off]="!p.activo">
+                {{ p.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones">
+                <button class="btn btn-sec btn-mini" type="button" (click)="editar(p)">Editar</button>
+                <button class="btn btn-peligro btn-mini" type="button" (click)="eliminar(p)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion">
+    <button class="btn btn-sec btn-mini" type="button" [disabled]="pagina() === 1" (click)="cambiarPagina(pagina() - 1)">‹</button>
+    <span>Página {{ pagina() }} de {{ ultimaPagina() }}</span>
+    <button class="btn btn-sec btn-mini" type="button" [disabled]="pagina() === ultimaPagina()" (click)="cambiarPagina(pagina() + 1)">›</button>
+  </div>
+}

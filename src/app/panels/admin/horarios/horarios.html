@@ -1,0 +1,66 @@
+<header class="pagina-header">
+  <div>
+    <h2>Horarios de atención</h2>
+    <p class="subtitulo">Los bloques en que los clientes pueden reservar citas.</p>
+  </div>
+  <button type="button" class="btn" (click)="nuevo()">+ Nuevo horario</button>
+</header>
+
+@if (mostrarForm()) {
+  <form class="form-card" [formGroup]="form" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() ? 'Editar horario' : 'Nuevo horario' }}</h3>
+    <div class="form-grid">
+      <label>Día
+        <select formControlName="dia_semana">
+          @for (d of [1,2,3,4,5,6,7]; track d) { <option [value]="d">{{ nombreDia(d) }}</option> }
+        </select>
+      </label>
+      <label>Desde <input type="time" formControlName="hora_inicio" /></label>
+      <label>Hasta <input type="time" formControlName="hora_fin" /></label>
+      <label>Citas a la vez <input type="number" min="1" formControlName="capacidad" /></label>
+      <label class="check"><input type="checkbox" formControlName="activo" /> Activo</label>
+    </div>
+    @if (errorForm()) { <p class="aviso aviso-error">{{ errorForm() }}</p> }
+    <div class="form-acciones">
+      <button class="btn" type="submit" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar' }}</button>
+      <button class="btn btn-sec" type="button" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (error()) {
+  <p class="aviso aviso-error">{{ error() }}</p>
+} @else if (cargando()) {
+  <p class="mensaje">Cargando horarios...</p>
+} @else if (horarios().length === 0) {
+  <p class="mensaje">Todavía no hay horarios.</p>
+} @else {
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr><th>Día</th><th>Desde</th><th>Hasta</th><th>Citas a la vez</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (h of horarios(); track h.id) {
+          <tr>
+            <td><strong>{{ nombreDia(h.dia_semana) }}</strong></td>
+            <td>{{ h.hora_inicio.slice(0, 5) }}</td>
+            <td>{{ h.hora_fin.slice(0, 5) }}</td>
+            <td>{{ h.capacidad }}</td>
+            <td>
+              <span class="badge" [class.badge-ok]="h.activo" [class.badge-off]="!h.activo">
+                {{ h.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones">
+                <button class="btn btn-sec btn-mini" type="button" (click)="editar(h)">Editar</button>
+                <button class="btn btn-peligro btn-mini" type="button" (click)="eliminar(h)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

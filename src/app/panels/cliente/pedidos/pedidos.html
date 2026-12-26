@@ -1,0 +1,69 @@
+<div class="pagina">
+  <a routerLink="/" class="volver">← Volver a la tienda</a>
+
+  <div class="titulo">
+    <h2>📦 Mis pedidos</h2>
+    @if (pedidos().length) {
+      <span class="contador">{{ pedidos().length }} pedido{{ pedidos().length === 1 ? '' : 's' }}</span>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="err">{{ error() }}</p>
+  } @else if (cargando()) {
+    <p class="mensaje">Cargando tus pedidos...</p>
+  } @else if (pedidos().length === 0) {
+    <section class="vacio">
+      <div class="vacio-icono">🛍️</div>
+      <h3>Todavía no has hecho pedidos</h3>
+      <p>Cuando compres algo, lo verás aquí.</p>
+      <a routerLink="/" class="btn">Ir a la tienda</a>
+    </section>
+  } @else {
+    @for (p of pedidos(); track p.id) {
+      <article class="pedido" [class.cancelado]="p.estado === 'cancelado'">
+        <header>
+          <div>
+            <h3>Pedido #{{ p.id }}</h3>
+            <small>{{ p.created_at.slice(0, 10) }} · {{ unidades(p) }} producto{{ unidades(p) === 1 ? '' : 's' }}</small>
+          </div>
+          <span class="estado" [class]="'estado ' + p.estado">{{ p.estado }}</span>
+        </header>
+
+        @if (p.estado === 'cancelado') {
+          <p class="aviso-cancelado">Este pedido fue cancelado.</p>
+        } @else {
+          <ol class="progreso">
+            @for (paso of pasos; track paso; let i = $index) {
+              <li [class.hecho]="i <= indice(p.estado)" [class.actual]="i === indice(p.estado)">
+                <span class="punto">{{ i <= indice(p.estado) ? '✓' : i + 1 }}</span>
+                <span class="etiqueta">{{ paso }}</span>
+              </li>
+            }
+          </ol>
+        }
+
+        <ul class="items">
+          @for (i of p.items; track i.id) {
+            <li>
+              <span class="cant">{{ i.cantidad }}×</span>
+              <span class="nombre">{{ i.nombre }}</span>
+              <span class="precio">{{ i.subtotal | currency: 'PEN' : 'S/ ' }}</span>
+            </li>
+          }
+        </ul>
+
+        <footer>
+          <div class="datos">
+            <span>💳 {{ p.metodo_pago?.nombre }}</span>
+            <span>📍 {{ p.direccion }}</span>
+          </div>
+          <div class="total">
+            Total
+            <strong>{{ p.total | currency: 'PEN' : 'S/ ' }}</strong>
+          </div>
+        </footer>
+      </article>
+    }
+  }
+</div>

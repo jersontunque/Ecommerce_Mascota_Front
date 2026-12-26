@@ -13,9 +13,9 @@
         autocomplete="email"
         [class.invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
       />
-      <small class="error" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
-        Ingresa un correo válido.
-      </small>
+      @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+        <small class="error">Ingresa un correo válido.</small>
+      }
     </div>
 
     <div class="form-group">
@@ -23,19 +23,19 @@
       <div class="password-wrapper">
         <input
           id="password"
-          [type]="showPassword ? 'text' : 'password'"
+          [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
           placeholder="••••••••"
           autocomplete="current-password"
           [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
         />
-        <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
-          {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+        <button type="button" class="toggle-password" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
         </button>
       </div>
-      <small class="error" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
-        La contraseña debe tener al menos 6 caracteres.
-      </small>
+      @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+        <small class="error">La contraseña debe tener al menos 6 caracteres.</small>
+      }
     </div>
 
     <div class="form-options">
@@ -46,8 +46,12 @@
       <a href="#" class="link">¿Olvidaste tu contraseña?</a>
     </div>
 
-    <button type="submit" class="btn-primary" [disabled]="loginForm.invalid">
-      Entrar
+    @if (errorMessage()) {
+      <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" class="btn-primary" [disabled]="loginForm.invalid || loading()">
+      {{ loading() ? 'Entrando...' : 'Entrar' }}
     </button>
 
     <p class="register-text">

@@ -1,0 +1,34 @@
+.admin { display: flex; min-height: 100vh; background: #f4f5f9; }
+
+.sidebar {
+  width: 240px; flex-shrink: 0; background: #1f2740; color: #fff;
+  display: flex; flex-direction: column; padding: 20px 14px;
+  position: sticky; top: 0; height: 100vh;
+}
+.logo { font-size: 1.15rem; margin: 0 0 24px 8px; }
+
+.menu { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.menu-item {
+  color: #c9cfe3; text-decoration: none; padding: 10px 12px;
+  border-radius: 8px; font-weight: 500;
+}
+.menu-item:hover { background: #2b3556; color: #fff; }
+.menu-item.activo { background: #2f6fed; color: #fff; }
+.menu-tienda { margin-top: auto; border-top: 1px solid #343e60; border-radius: 0; padding-top: 14px; }
+
+.sidebar-footer { border-top: 1px solid #343e60; padding-top: 14px; }
+.admin-name { margin: 0; font-weight: 600; }
+.admin-email { margin: 2px 0 10px; font-size: 0.8rem; color: #9aa3c4; word-break: break-all; }
+.btn-logout {
+  width: 100%; border: 0; border-radius: 8px; padding: 8px;
+  background: #343e60; color: #fff; cursor: pointer; font-weight: 600;
+}
+.btn-logout:hover { background: #e5484d; }
+
+.main { flex: 1; padding: 28px; min-width: 0; }
+
+@media (max-width: 800px) {
+  .admin { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+  .menu { flex-direction: row; flex-wrap: wrap; }
+}

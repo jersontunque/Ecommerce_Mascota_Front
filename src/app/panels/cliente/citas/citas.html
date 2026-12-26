@@ -1,0 +1,125 @@
+<header class="topbar">
+  <h1 class="brand">🐾 Tienda de Mascotas</h1>
+  <a routerLink="/" class="btn-outline">← Volver a la tienda</a>
+</header>
+
+<main class="content">
+  @if (exito()) {
+    <p class="aviso aviso-ok">{{ exito() }}</p>
+  }
+  @if (error()) {
+    <p class="aviso aviso-error">{{ error() }}</p>
+  }
+
+  <div class="layout">
+    <!-- Formulario de reserva -->
+    <section class="panel">
+      <h2>Reservar una cita</h2>
+
+      <form [formGroup]="form" (ngSubmit)="reservar()" novalidate>
+        <div class="form-group">
+          <label for="servicio">Servicio</label>
+          <select id="servicio" formControlName="servicio_id">
+            <option [ngValue]="null" disabled>Elige un servicio</option>
+            @for (s of servicios(); track s.id) {
+              <option [ngValue]="s.id">{{ s.nombre }} — {{ s.precio | currency: 'PEN' : 'S/ ' }}</option>
+            }
+          </select>
+          @if (servicioElegido(); as s) {
+            <small class="ayuda">
+              ⏱ Dura {{ s.duracion_minutos }} min. {{ s.descripcion }}
+            </small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="fecha">Fecha</label>
+          <input id="fecha" type="date" formControlName="fecha" [min]="hoy" />
+        </div>
+
+        @if (servicioId() && fechaElegida()) {
+          <div class="form-group">
+            <label>Hora</label>
+            @if (cargandoEspacios()) {
+              <p class="mensaje">Buscando horarios...</p>
+            } @else if (espacios().length) {
+              <div class="slots">
+                @for (e of espacios(); track e.hora_inicio) {
+                  <button
+                    type="button"
+                    class="slot"
+                    [class.activo]="horaElegida() === e.hora_inicio"
+                    (click)="horaElegida.set(e.hora_inicio)"
+                  >
+                    {{ e.hora_inicio }}
+                  </button>
+                }
+              </div>
+              @if (horaElegida()) {
+                <small class="ayuda">Tu cita sería a las {{ horaElegida() }}.</small>
+              }
+            } @else if (espaciosCargados()) {
+              <p class="mensaje">No hay horarios disponibles ese día. Prueba con otra fecha.</p>
+            }
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="mascota">Nombre de tu mascota</label>
+          <input
+            id="mascota"
+            type="text"
+            formControlName="nombre_mascota"
+            placeholder="Ej: Firulais"
+            [class.invalid]="form.controls.nombre_mascota.invalid && form.controls.nombre_mascota.touched"
+          />
+          @if (form.controls.nombre_mascota.invalid && form.controls.nombre_mascota.touched) {
+            <small class="error">Ingresa el nombre de tu mascota.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="notas">Notas (opcional)</label>
+          <textarea
+            id="notas"
+            rows="3"
+            formControlName="notas"
+            placeholder="Ej: es muy nervioso, tiene alergia a..."
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Reservando...' : 'Reservar cita' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Mis citas -->
+    <section class="panel">
+      <h2>Mis citas</h2>
+
+      @if (citas().length === 0) {
+        <p class="mensaje">Todavía no tienes citas.</p>
+      } @else {
+        <ul class="lista-citas">
+          @for (c of citas(); track c.id) {
+            <li class="cita">
+              <div class="cita-info">
+                <strong>{{ c.servicio?.nombre }}</strong>
+                <span>🐶 {{ c.nombre_mascota }}</span>
+                <span>📅 {{ c.fecha | date: 'dd/MM/yyyy' }} · {{ c.hora_inicio.slice(0, 5) }} a {{ c.hora_fin.slice(0, 5) }}</span>
+                <span>{{ c.precio | currency: 'PEN' : 'S/ ' }}</span>
+              </div>
+              <div class="cita-acciones">
+                <span class="estado" [class]="'estado ' + c.estado">{{ c.estado }}</span>
+                @if (puedeCancelar(c)) {
+                  <button type="button" class="btn-cancelar" (click)="cancelar(c)">Cancelar</button>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+</main>

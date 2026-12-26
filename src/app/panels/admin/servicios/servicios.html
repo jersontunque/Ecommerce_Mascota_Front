@@ -1,0 +1,68 @@
+<header class="pagina-header">
+  <div>
+    <h2>Servicios</h2>
+    <p class="subtitulo">{{ servicios().length }} servicios registrados</p>
+  </div>
+  <button type="button" class="btn" (click)="nuevo()">+ Nuevo servicio</button>
+</header>
+
+@if (mostrarForm()) {
+  <form class="form-card" [formGroup]="form" (ngSubmit)="guardar()">
+    <h3>{{ editandoId() ? 'Editar servicio' : 'Nuevo servicio' }}</h3>
+    <div class="form-grid">
+      <label>Nombre <input formControlName="nombre" /></label>
+      <label>Duración (min) <input type="number" formControlName="duracion_minutos" /></label>
+      <label>Precio (S/) <input type="number" step="0.01" formControlName="precio" /></label>
+      <label style="grid-column: 1 / -1">Descripción <textarea rows="2" formControlName="descripcion"></textarea></label>
+      <label class="check"><input type="checkbox" formControlName="destacado" /> Destacado</label>
+      <label class="check"><input type="checkbox" formControlName="activo" /> Activo</label>
+    </div>
+    @if (errorForm()) { <p class="aviso aviso-error">{{ errorForm() }}</p> }
+    <div class="form-acciones">
+      <button class="btn" type="submit" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Guardar' }}</button>
+      <button class="btn btn-sec" type="button" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+}
+
+@if (error()) {
+  <p class="aviso aviso-error">{{ error() }}</p>
+} @else if (cargando()) {
+  <p class="mensaje">Cargando servicios...</p>
+} @else if (servicios().length === 0) {
+  <p class="mensaje">Todavía no hay servicios.</p>
+} @else {
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Servicio</th><th>Duración</th><th>Precio</th><th>Destacado</th><th>Estado</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of servicios(); track s.id) {
+          <tr>
+            <td>
+              <strong>{{ s.nombre }}</strong>
+              @if (s.descripcion) { <small class="sub">{{ s.descripcion }}</small> }
+            </td>
+            <td>{{ s.duracion_minutos }} min</td>
+            <td>{{ s.precio | currency: 'PEN' : 'S/ ' }}</td>
+            <td>{{ s.destacado ? '⭐ Sí' : '—' }}</td>
+            <td>
+              <span class="badge" [class.badge-ok]="s.activo" [class.badge-off]="!s.activo">
+                {{ s.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones">
+                <button class="btn btn-sec btn-mini" type="button" (click)="editar(s)">Editar</button>
+                <button class="btn btn-peligro btn-mini" type="button" (click)="eliminar(s)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

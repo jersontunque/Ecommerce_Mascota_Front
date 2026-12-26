@@ -1,0 +1,184 @@
+<header class="topbar">
+  <h1 class="brand">🐾 Tienda de Mascotas</h1>
+  <div class="user-box">
+    <span class="user-name">Hola, {{ user()?.name }}</span>
+    <a routerLink="/carrito" class="btn-outline">🛒 Carrito ({{ carrito.cantidad() }})</a>
+    <a routerLink="/pedidos" class="btn-outline">📦 Mis pedidos</a>
+    <a routerLink="/citas" class="btn-outline">Mis citas</a>
+    <button type="button" class="btn-outline" (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="content">
+  <!-- Banner: productos más vendidos -->
+  @if (masVendidos().length) {
+    <section class="banner">
+      <h2>🔥 Los más vendidos</h2>
+      <div class="banner-track">
+        @for (p of masVendidos(); track p.id; let i = $index) {
+          <article class="banner-card">
+            <span class="rank">#{{ i + 1 }}</span>
+            <div class="banner-img">
+              @if (p.imagen_url) {
+                <img [src]="p.imagen_url" [alt]="p.nombre" />
+              } @else {
+                <span class="placeholder">🐾</span>
+              }
+            </div>
+            <h3>{{ p.nombre }}</h3>
+            <p class="vendidos">{{ p.ventas }} vendidos</p>
+            @if (p.precio_oferta) {
+              <p class="precio">
+                <span class="precio-oferta">{{ p.precio_oferta | currency: 'PEN' : 'S/ ' }}</span>
+                <span class="precio-antes">{{ p.precio | currency: 'PEN' : 'S/ ' }}</span>
+              </p>
+            } @else {
+              <p class="precio">
+                <span class="precio-oferta">{{ p.precio | currency: 'PEN' : 'S/ ' }}</span>
+              </p>
+            }
+            <button
+              type="button"
+              class="btn-primary btn-agregar"
+              [disabled]="p.stock === 0"
+              (click)="agregar(p)"
+            >
+              {{ p.stock === 0 ? 'Agotado' : '🛒 Agregar' }}
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Servicios destacados -->
+  @if (servicios().length) {
+    <section class="servicios">
+      <div class="servicios-header">
+        <h2>✂️ Nuestros servicios</h2>
+        <a routerLink="/citas" class="btn-primary link-btn">Reservar una cita</a>
+      </div>
+      <div class="servicios-track">
+        @for (s of servicios(); track s.id) {
+          <article class="servicio-card">
+            @if (s.imagen_url) {
+              <img class="servicio-img" [src]="s.imagen_url" [alt]="s.nombre" />
+            }
+            <h3>{{ s.nombre }}</h3>
+            @if (s.descripcion) {
+              <p class="servicio-desc">{{ s.descripcion }}</p>
+            }
+            <p class="servicio-meta">⏱ {{ s.duracion_minutos }} min</p>
+            <p class="precio">
+              <span class="precio-oferta">{{ s.precio | currency: 'PEN' : 'S/ ' }}</span>
+            </p>
+            <a class="btn-primary link-btn" routerLink="/citas" [queryParams]="{ servicio: s.id }">Reservar</a>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Filtros -->
+  <section class="filtros">
+    <form class="buscador" (ngSubmit)="buscarProductos()">
+      <input type="search" name="buscar" [(ngModel)]="buscar" placeholder="Buscar productos..." />
+      <button type="submit" class="btn-primary">Buscar</button>
+    </form>
+
+    <div class="chips">
+      <button
+        type="button"
+        class="chip"
+        [class.activo]="categoriaActiva() === null"
+        (click)="seleccionarCategoria(null)"
+      >
+        Todos
+      </button>
+      @for (c of categorias(); track c.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.activo]="categoriaActiva() === c.slug"
+          (click)="seleccionarCategoria(c.slug)"
+        >
+          {{ c.nombre }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Productos -->
+  <section>
+    <h2>Productos</h2>
+
+    @if (error()) {
+      <p class="mensaje-error">{{ error() }}</p>
+    } @else if (cargando()) {
+      <p class="mensaje">Cargando productos...</p>
+    } @else if (productos().length === 0) {
+      <p class="mensaje">No se encontraron productos.</p>
+    } @else {
+      <div class="grid">
+        @for (p of productos(); track p.id) {
+          <article class="card">
+            <div class="card-img">
+              @if (p.imagen_url) {
+                <img [src]="p.imagen_url" [alt]="p.nombre" />
+              } @else {
+                <span class="placeholder">🐾</span>
+              }
+              @if (p.stock === 0) {
+                <span class="agotado">Agotado</span>
+              }
+            </div>
+            <div class="card-body">
+              @if (p.categoria) {
+                <span class="categoria">{{ p.categoria.nombre }}</span>
+              }
+              <h3>{{ p.nombre }}</h3>
+              @if (p.marca) {
+                <p class="marca">{{ p.marca }}</p>
+              }
+              @if (p.precio_oferta) {
+                <p class="precio">
+                  <span class="precio-oferta">{{ p.precio_oferta | currency: 'PEN' : 'S/ ' }}</span>
+                  <span class="precio-antes">{{ p.precio | currency: 'PEN' : 'S/ ' }}</span>
+                </p>
+              } @else {
+                <p class="precio">
+                  <span class="precio-oferta">{{ p.precio | currency: 'PEN' : 'S/ ' }}</span>
+                </p>
+              }
+              <button
+                type="button"
+                class="btn-primary btn-agregar"
+                [disabled]="p.stock === 0"
+                (click)="agregar(p)"
+              >
+                {{ p.stock === 0 ? 'Agotado' : '🛒 Agregar al carrito' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (ultimaPagina() > 1) {
+        <nav class="paginacion">
+          <button type="button" class="btn-outline" [disabled]="pagina() === 1" (click)="cambiarPagina(pagina() - 1)">
+            Anterior
+          </button>
+          <span>Página {{ pagina() }} de {{ ultimaPagina() }}</span>
+          <button
+            type="button"
+            class="btn-outline"
+            [disabled]="pagina() === ultimaPagina()"
+            (click)="cambiarPagina(pagina() + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</main>

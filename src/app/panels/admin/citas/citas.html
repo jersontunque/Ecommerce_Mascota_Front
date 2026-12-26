@@ -1,0 +1,72 @@
+<header class="pagina-header">
+  <div>
+    <h2>Citas</h2>
+    <p class="subtitulo">{{ total() }} citas en total</p>
+  </div>
+</header>
+
+<div class="buscador">
+  <select [(ngModel)]="filtroEstado" (ngModelChange)="filtrar()">
+    <option value="">Todos los estados</option>
+    @for (e of estados; track e) {
+      <option [value]="e">{{ e }}</option>
+    }
+  </select>
+  <input type="date" [(ngModel)]="filtroFecha" (ngModelChange)="filtrar()" />
+  <button class="btn btn-sec" type="button" (click)="limpiarFiltros()">Limpiar</button>
+</div>
+
+@if (error()) {
+  <p class="aviso aviso-error">{{ error() }}</p>
+} @else if (cargando()) {
+  <p class="mensaje">Cargando citas...</p>
+} @else if (citas().length === 0) {
+  <p class="mensaje">No hay citas.</p>
+} @else {
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Cliente</th>
+          <th>Mascota</th>
+          <th>Servicio</th>
+          <th>Precio</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of citas(); track c.id) {
+          <tr>
+            <td>{{ c.fecha.slice(0, 10) }}</td>
+            <td>{{ c.hora_inicio.slice(0, 5) }} - {{ c.hora_fin.slice(0, 5) }}</td>
+            <td>
+              <strong>{{ c.user?.name }}</strong>
+              <small class="sub">{{ c.user?.email }}</small>
+            </td>
+            <td>
+              {{ c.nombre_mascota }}
+              @if (c.notas) { <small class="sub">{{ c.notas }}</small> }
+            </td>
+            <td>{{ c.servicio?.nombre }}</td>
+            <td>{{ c.precio | currency: 'PEN' : 'S/ ' }}</td>
+            <td>
+              <select [ngModel]="c.estado" (ngModelChange)="cambiarEstado(c, $event)">
+                @for (e of estados; track e) {
+                  <option [value]="e">{{ e }}</option>
+                }
+              </select>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="paginacion">
+    <button class="btn btn-sec btn-mini" type="button" [disabled]="pagina() === 1" (click)="cambiarPagina(pagina() - 1)">‹</button>
+    <span>Página {{ pagina() }} de {{ ultimaPagina() }}</span>
+    <button class="btn btn-sec btn-mini" type="button" [disabled]="pagina() === ultimaPagina()" (click)="cambiarPagina(pagina() + 1)">›</button>
+  </div>
+}

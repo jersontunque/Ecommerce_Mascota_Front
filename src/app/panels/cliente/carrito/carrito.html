@@ -1,0 +1,79 @@
+<div class="pagina">
+  <a routerLink="/" class="volver">← Seguir comprando</a>
+
+  @if (pedidoCreado(); as p) {
+    <section class="exito">
+      <h2>✅ ¡Pedido #{{ p.id }} registrado!</h2>
+      <p>Total: <strong>{{ p.total | currency: 'PEN' : 'S/ ' }}</strong> · Método: <strong>{{ p.metodo_pago?.nombre }}</strong></p>
+      @if (p.metodo_pago?.instrucciones) {
+        <p class="instrucciones">{{ p.metodo_pago?.instrucciones }}</p>
+      }
+      <p>Tu pedido está <strong>pendiente</strong> hasta confirmar el pago.</p>
+      <a routerLink="/pedidos" class="btn">Ver mis pedidos</a>
+    </section>
+  } @else if (carrito.lineas().length === 0) {
+    <section class="vacio">
+      <h2>🛒 Tu carrito está vacío</h2>
+      <a routerLink="/" class="btn">Ir a la tienda</a>
+    </section>
+  } @else {
+    <h2>🛒 Tu carrito</h2>
+
+    <div class="layout">
+      <div class="lista">
+        @for (l of carrito.lineas(); track l.producto_id) {
+          <article class="linea">
+            <div class="thumb">
+              @if (l.imagen_url) { <img [src]="l.imagen_url" [alt]="l.nombre" /> } @else { <span>🐾</span> }
+            </div>
+            <div class="info">
+              <strong>{{ l.nombre }}</strong>
+              <small>{{ l.precio | currency: 'PEN' : 'S/ ' }} c/u · stock {{ l.stock }}</small>
+            </div>
+            <input
+              class="cant"
+              type="number"
+              min="1"
+              [max]="l.stock"
+              [value]="l.cantidad"
+              (change)="cambiarCantidad(l.producto_id, $event)"
+            />
+            <span class="sub">{{ l.precio * l.cantidad | currency: 'PEN' : 'S/ ' }}</span>
+            <button type="button" class="quitar" (click)="carrito.quitar(l.producto_id)" aria-label="Quitar">✕</button>
+          </article>
+        }
+        <p class="total">Total: <strong>{{ carrito.total() | currency: 'PEN' : 'S/ ' }}</strong></p>
+      </div>
+
+      <form class="checkout" [formGroup]="form" (ngSubmit)="confirmar()">
+        <h3>Datos de entrega y pago</h3>
+
+        <label>Dirección
+          <input formControlName="direccion" placeholder="Av. / Calle, distrito" />
+        </label>
+        <label>Teléfono
+          <input formControlName="telefono" placeholder="999 999 999" />
+          @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+            <small class="err">Ingresa un teléfono válido.</small>
+          }
+        </label>
+        <label>Método de pago
+          <select formControlName="metodo_pago_id">
+            <option value="">— Elegir —</option>
+            @for (m of metodos(); track m.id) { <option [value]="m.id">{{ m.nombre }}</option> }
+          </select>
+        </label>
+        @if (instrucciones()) { <p class="instrucciones">{{ instrucciones() }}</p> }
+        <label>Notas (opcional)
+          <textarea rows="2" formControlName="notas"></textarea>
+        </label>
+
+        @if (error()) { <p class="err">{{ error() }}</p> }
+
+        <button class="btn" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando...' : 'Confirmar pedido' }}
+        </button>
+      </form>
+    </div>
+  }
+</div>
